@@ -1,74 +1,48 @@
-import { useState, type FormEvent } from "react";
-import { createRoot } from "react-dom/client";
-import { cpfValido } from "./cpf";
-import "./style.css";
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import './index.css'
+import './Marmitaria.css'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { ToastContainer } from 'react-toastify'
+import { NotFoundPage } from './pages/NotFound.tsx'
+import { LoginPage } from './pages/LoginPage.tsx'
+import { CadastroPage } from './pages/CadastroPage.tsx'
+import { PerfilPage } from './pages/PerfilPage.tsx'
+import { CategoriaListPage } from './pages/CategoriaListPage.tsx'
+import { CategoriaFormPage } from './pages/CategoriaFormPage.tsx'
+import { MarmitaListPage } from './pages/MarmitaListPage.tsx'
+import { MarmitaFormPage } from './pages/MarmitaFormPage.tsx'
+import { BebidaListPage } from './pages/BebidaListPage.tsx'
+import { BebidaFormPage } from './pages/BebidaFormPage.tsx'
+import { PedidoListPage } from './pages/PedidoListPage.tsx'
+import { PedidoFormPage } from './pages/PedidoFormPage.tsx'
 
-function Cadastro() {
-  const [erro, setErro] = useState("");
-  const [enviando, setEnviando] = useState(false);
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <BrowserRouter>
+      <div className='page-content'>
 
-  async function cadastrar(evento: FormEvent<HTMLFormElement>) {
-    evento.preventDefault();
-    if (enviando) return;
+        <Routes>
+          <Route path='/' element={<MarmitaListPage />} />
+          <Route path='/marmitas/cadastro' element={<MarmitaFormPage />} />
+          <Route path='/marmitas/:id/editar' element={<MarmitaFormPage />} />
+          <Route path='/bebidas' element={<BebidaListPage />} />
+          <Route path='/bebidas/cadastro' element={<BebidaFormPage />} />
+          <Route path='/bebidas/:id/editar' element={<BebidaFormPage />} />
+          <Route path='/categorias' element={<CategoriaListPage />} />
+          <Route path='/categorias/cadastro' element={<CategoriaFormPage />} />
+          <Route path='/categorias/:id/editar' element={<CategoriaFormPage />} />
+          <Route path='/pedidos' element={<PedidoListPage />} />
+          <Route path='/pedidos/cadastro' element={<PedidoFormPage />} />
+          <Route path='/pedidos/:id/editar' element={<PedidoFormPage />} />
+          <Route path='/perfil' element={<PerfilPage />} />
+          <Route path='/login' element={<LoginPage />} />
+          <Route path='/cadastro' element={<CadastroPage />} />
+          <Route path='*' element={<NotFoundPage />} />
+        </Routes>
 
-    const campos = new FormData(evento.currentTarget);
-    const nome = String(campos.get("nome")).trim();
-    const email = String(campos.get("email")).trim();
-    const cpf = String(campos.get("cpf")).trim().replace(/[.\-]/g, "");
-    const senha = String(campos.get("senha"));
-    const confirmacao = String(campos.get("confirmacao"));
-
-    if (!nome || !email || !cpf || !senha || !confirmacao) {
-      return setErro("Preencha todos os campos.");
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return setErro("Informe um e-mail válido.");
-    }
-    if (!cpfValido(cpf)) return setErro("Informe um CPF válido.");
-    if (senha !== confirmacao) return setErro("As senhas precisam ser iguais.");
-
-    setErro("");
-    setEnviando(true);
-    try {
-      const resposta = await fetch("/api/usuarios", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nome, email, senha, cpf }),
-      });
-
-      if (resposta.status === 201) {
-        window.location.assign("/login/");
-        return;
-      }
-
-      const dados = await resposta.json().catch(() => null);
-      setErro(typeof dados?.erro === "string" ? dados.erro : "Não foi possível cadastrar. Tente novamente.");
-    } catch {
-      setErro("Não foi possível conectar à API. Tente novamente.");
-    } finally {
-      setEnviando(false);
-    }
-  }
-
-  return (
-    <main>
-      <p>Marmitaria</p>
-      <h1>Crie sua conta</h1>
-      <form onSubmit={cadastrar} noValidate>
-        <label>Nome<input name="nome" autoComplete="name" required /></label>
-        <label>E-mail<input name="email" type="email" autoComplete="email" required /></label>
-        <label>CPF<input name="cpf" inputMode="numeric" placeholder="000.000.000-00" required /></label>
-        <label>
-          Senha
-          <input name="senha" type="password" autoComplete="new-password" aria-describedby="regras-senha" required />
-        </label>
-        <small id="regras-senha">Use pelo menos 8 caracteres, incluindo maiúscula, minúscula, número e símbolo.</small>
-        <label>Confirme a senha<input name="confirmacao" type="password" autoComplete="new-password" required /></label>
-        {erro && <p role="alert">{erro}</p>}
-        <button disabled={enviando}>{enviando ? "Cadastrando..." : "Cadastrar"}</button>
-      </form>
-    </main>
-  );
-}
-
-createRoot(document.getElementById("root")!).render(<Cadastro />);
+        <ToastContainer />
+      </div>
+    </BrowserRouter>
+  </StrictMode>,
+)

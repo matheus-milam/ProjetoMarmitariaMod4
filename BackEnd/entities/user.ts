@@ -1,4 +1,4 @@
-import bcrypt from "bcryptjs";
+import bcrypt from "bcrypt";
 import { cpfValido, somenteNumeros } from "../validators/cpf";
 import { emailValido } from "../validators/email";
 import { errosDaSenha } from "../validators/senha";
@@ -19,18 +19,23 @@ export class User {
 	}
 
 	static async cadastrar(dados?: Partial<DadosCadastro>) {
-		const { nome, email, cpf, senha }: Partial<DadosCadastro> = dados ?? {};
+	const { nome, email, cpf, senha }: Partial<DadosCadastro> = dados ?? {};
 
-		if (!nome || !email || !cpf || !senha) {
-			throw new Error("Nome, e-mail, CPF e senha são obrigatórios");
-		}
-
-		const erros = errosDaSenha(String(senha));
-		if (erros.length > 0) throw new Error(erros.join("; "));
-
-		const senhaHash = await bcrypt.hash(String(senha), 10);
-		return new User(nome, email, cpf, senhaHash);
+	if (!nome || !email || !cpf || !senha) {
+		throw new Error("Nome, e-mail, CPF e senha são obrigatórios");
 	}
+
+	
+	const erros = errosDaSenha(String(senha));
+	if (erros.length > 0) throw new Error(erros.join("; "));
+
+	
+	const salt = Number(process.env.BCRYPT_SALT_ROUNDS) || 10;
+	const senhaHash = await bcrypt.hash(String(senha), salt);
+
+	
+	return new User(nome, email, cpf, senhaHash);
+}
 
 	get nome(): string {
 		return this._nome;

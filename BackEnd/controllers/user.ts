@@ -68,3 +68,45 @@ export async function buscarUsuarioPorId(req: Request, res: Response) {
 		return res.status(500).json({ erro: "Erro interno do servidor" });
 	}
 }
+
+// ===== ADICIONADO: edição do próprio usuário (mesmo padrão do cadastrarUsuario) =====
+export async function editarUsuario(req: Request, res: Response) {
+	const id = Number(req.params.id);
+
+	if (id !== res.locals.userId) {
+		return res.status(403).json({ erro: "Você só pode editar o seu próprio usuário" });
+	}
+
+	const existente = await UserModel.findByPk(id);
+	if (!existente) {
+		return res.status(404).json({ erro: "Usuário não encontrado" });
+	}
+
+	const { nome, cpf, senha, email } = req.body ?? {};
+	if (email !== undefined && String(email).trim().toLowerCase() !== existente.email) {
+		return res.status(400).json({ erro: "O e-mail não pode ser alterado" });
+	}
+
+	let usuario: User;
+
+	// Reaproveita as validações do cadastro (campos obrigatórios, CPF e senha): 400
+	try {
+		usuario = await User.cadastrar({ nome, cpf, senha, email: existente.email });
+	} catch (erro) {
+		return res.status(400).json({ erro: (erro as Error).message });
+	}
+
+	// Erros do banco ou do servidor caem aqui: 500
+	try {
+		const cpfEmUso = await UserModel.findOne({ where: { cpf: usuario.cpf } });
+		if (cpfEmUso && cpfEmUso.id !== id) {
+			return res.status(409).json({ erro: "CPF já cadastrado" });
+		}
+
+		await existente.update(usuario.paraPersistencia());
+		return res.json(existente.converterParaResposta());
+	} catch (erro) {
+		console.error(erro);
+		return res.status(500).json({ erro: "Erro interno do servidor" });
+	}
+}
