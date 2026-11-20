@@ -3,4 +3,5 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 COPY . .
-CMD ["npx", "tsx", "server.ts"]
+RUN npm run build
+CMD ["npm", "start"]

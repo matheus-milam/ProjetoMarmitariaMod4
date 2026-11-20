@@ -110,3 +110,35 @@ export async function editarUsuario(req: Request, res: Response) {
 		return res.status(500).json({ erro: "Erro interno do servidor" });
 	}
 }
+
+// Alterar só a senha (PATCH): gera um novo hash com bcrypt
+export async function alterarSenha(req: Request, res: Response) {
+	const id = Number(req.params.id);
+
+	if (id !== res.locals.userId) {
+		return res.status(403).json({ erro: "Você só pode alterar a sua própria senha" });
+	}
+
+	let senhaHash: string;
+
+	// Erros de validação da senha caem aqui: 400
+	try {
+		senhaHash = await User.criptografarSenha(req.body?.senha);
+	} catch (erro) {
+		return res.status(400).json({ erro: (erro as Error).message });
+	}
+
+	// Erros do banco ou do servidor caem aqui: 500
+	try {
+		const usuario = await UserModel.findByPk(id);
+		if (!usuario) {
+			return res.status(404).json({ erro: "Usuário não encontrado" });
+		}
+
+		await usuario.update({ senha: senhaHash });
+		return res.sendStatus(204);
+	} catch (erro) {
+		console.error(erro);
+		return res.status(500).json({ erro: "Erro interno do servidor" });
+	}
+}

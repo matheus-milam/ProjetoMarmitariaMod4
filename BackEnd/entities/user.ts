@@ -18,24 +18,25 @@ export class User {
 		this.senhaHash = senhaHash;
 	}
 
-	static async cadastrar(dados?: Partial<DadosCadastro>) {
-	const { nome, email, cpf, senha }: Partial<DadosCadastro> = dados ?? {};
+	static async criptografarSenha(senha?: string): Promise<string> {
+		const erros = errosDaSenha(String(senha ?? ""));
+		if (erros.length > 0) throw new Error(erros.join("; "));
 
-	if (!nome || !email || !cpf || !senha) {
-		throw new Error("Nome, e-mail, CPF e senha são obrigatórios");
+		const salt = Number(process.env.BCRYPT_SALT_ROUNDS) || 10;
+		return bcrypt.hash(String(senha), salt);
 	}
 
-	
-	const erros = errosDaSenha(String(senha));
-	if (erros.length > 0) throw new Error(erros.join("; "));
+	static async cadastrar(dados?: Partial<DadosCadastro>) {
+		const { nome, email, cpf, senha }: Partial<DadosCadastro> = dados ?? {};
 
-	
-	const salt = Number(process.env.BCRYPT_SALT_ROUNDS) || 10;
-	const senhaHash = await bcrypt.hash(String(senha), salt);
+		if (!nome || !email || !cpf || !senha) {
+			throw new Error("Nome, e-mail, CPF e senha são obrigatórios");
+		}
 
-	
-	return new User(nome, email, cpf, senhaHash);
-}
+		const senhaHash = await User.criptografarSenha(senha);
+
+		return new User(nome, email, cpf, senhaHash);
+	}
 
 	get nome(): string {
 		return this._nome;
