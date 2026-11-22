@@ -3,7 +3,7 @@ import { api } from "../api/axios";
 import { Header } from "../componentes/Header";
 import z from "zod";
 import { useNavigate, useParams } from "react-router-dom";
-import { mostrarSucesso } from "../utils/notificacao";
+import { showSuccess } from "../utils/notificacao";
 import type { Categoria } from "../types/categoria";
 
 type FormCategoria = {
@@ -53,10 +53,10 @@ export function CategoriaFormPage() {
         try {
             if (id) {
                 await api.put(`/categorias/${id}`, result.data)
-                mostrarSucesso("Categoria editada com sucesso")
+                showSuccess("Categoria editada com sucesso")
             } else {
                 await api.post("/categorias", result.data)
-                mostrarSucesso("Categoria cadastrada com sucesso")
+                showSuccess("Categoria cadastrada com sucesso")
             }
 
             navigate("/categorias")

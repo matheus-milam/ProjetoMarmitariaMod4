@@ -1,3 +1,3 @@
-export function emailValido(email: string): boolean {
+export function isValidEmail(email: string): boolean {
 	return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }

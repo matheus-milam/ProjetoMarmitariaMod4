@@ -1,7 +1,7 @@
 import bcrypt from "bcrypt";
-import { cpfValido, somenteNumeros } from "../validators/cpf";
-import { emailValido } from "../validators/email";
-import { errosDaSenha } from "../validators/senha";
+import { isValidCpf, onlyNumbers } from "../validators/cpf";
+import { isValidEmail } from "../validators/email";
+import { getPasswordErrors } from "../validators/senha";
 
 type DadosCadastro = { nome: string; email: string; cpf: string; senha: string };
 
@@ -9,40 +9,40 @@ export class User {
 	private _nome: string = "";
 	private _email: string = "";
 	private _cpf: string = "";
-	private readonly senhaHash: string;
+	private readonly passwordHash: string;
 
-	constructor(nome: string, email: string, cpf: string, senhaHash: string) {
+	constructor(nome: string, email: string, cpf: string, passwordHash: string) {
 		this.nome = nome;
 		this.email = email;
 		this.cpf = cpf;
-		this.senhaHash = senhaHash;
+		this.passwordHash = passwordHash;
 	}
 
-	static async criptografarSenha(senha?: string): Promise<string> {
-		const erros = errosDaSenha(String(senha ?? ""));
-		if (erros.length > 0) throw new Error(erros.join("; "));
+	static async hashPassword(password?: string): Promise<string> {
+		const errors = getPasswordErrors(String(password ?? ""));
+		if (errors.length > 0) throw new Error(errors.join("; "));
 
 		const salt = Number(process.env.BCRYPT_SALT_ROUNDS) || 10;
-		return bcrypt.hash(String(senha), salt);
+		return bcrypt.hash(String(password), salt);
 	}
 
-	static async cadastrar(dados?: Partial<DadosCadastro>) {
-		const { nome, email, cpf, senha }: Partial<DadosCadastro> = dados ?? {};
+	static async create(data?: Partial<DadosCadastro>) {
+		const { nome, email, cpf, senha }: Partial<DadosCadastro> = data ?? {};
 
 		if (!nome || !email || !cpf || !senha) {
 			throw new Error("Nome, e-mail, CPF e senha são obrigatórios");
 		}
 
-		const senhaHash = await User.criptografarSenha(senha);
+		const passwordHash = await User.hashPassword(senha);
 
-		return new User(nome, email, cpf, senhaHash);
+		return new User(nome, email, cpf, passwordHash);
 	}
 
 	get nome(): string {
 		return this._nome;
 	}
-	set nome(valor: string) {
-		const nome = String(valor ?? "").trim();
+	set nome(value: string) {
+		const nome = String(value ?? "").trim();
 		if (nome.length < 3) throw new Error("O nome deve ter no mínimo 3 caracteres");
 		this._nome = nome;
 	}
@@ -50,21 +50,21 @@ export class User {
 	get email(): string {
 		return this._email;
 	}
-	set email(valor: string) {
-		const email = String(valor ?? "").trim().toLowerCase();
-		if (!emailValido(email)) throw new Error("E-mail inválido");
+	set email(value: string) {
+		const email = String(value ?? "").trim().toLowerCase();
+		if (!isValidEmail(email)) throw new Error("E-mail inválido");
 		this._email = email;
 	}
 
 	get cpf(): string {
 		return this._cpf;
 	}
-	set cpf(valor: string) {
-		if (!cpfValido(String(valor ?? ""))) throw new Error("CPF inválido");
-		this._cpf = somenteNumeros(valor);
+	set cpf(value: string) {
+		if (!isValidCpf(String(value ?? ""))) throw new Error("CPF inválido");
+		this._cpf = onlyNumbers(value);
 	}
 
-	paraPersistencia() {
-		return { nome: this._nome, email: this._email, cpf: this._cpf, senha: this.senhaHash };
+	toPersistence() {
+		return { nome: this._nome, email: this._email, cpf: this._cpf, senha: this.passwordHash };
 	}
 }

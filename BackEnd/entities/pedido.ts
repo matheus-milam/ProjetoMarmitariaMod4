@@ -29,8 +29,8 @@ export class Pedido {
 		}
 	}
 
-	static create(dados: Partial<DadosPedido> | undefined, usuarioId: number) {
-		const { marmitaId, bebidaId, quantidade, status } = dados ?? {};
+	static create(data: Partial<DadosPedido> | undefined, usuarioId: number) {
+		const { marmitaId, bebidaId, quantidade, status } = data ?? {};
 		if (!marmitaId || !quantidade) {
 			throw new ValidationError("marmitaId e quantidade são obrigatórios");
 		}
@@ -40,8 +40,8 @@ export class Pedido {
 	get marmitaId(): number {
 		return this._marmitaId;
 	}
-	set marmitaId(valor: number) {
-		const marmitaId = Number(valor);
+	set marmitaId(value: number) {
+		const marmitaId = Number(value);
 		if (!Number.isInteger(marmitaId) || marmitaId < 1) {
 			throw new ValidationError("A marmita informada é inválida");
 		}
@@ -51,12 +51,12 @@ export class Pedido {
 	get bebidaId(): number | null {
 		return this._bebidaId;
 	}
-	set bebidaId(valor: number | null | undefined) {
-		if (valor === undefined || valor === null) {
+	set bebidaId(value: number | null | undefined) {
+		if (value === undefined || value === null) {
 			this._bebidaId = null;
 			return;
 		}
-		const bebidaId = Number(valor);
+		const bebidaId = Number(value);
 		if (!Number.isInteger(bebidaId) || bebidaId < 1) {
 			throw new ValidationError("A bebida informada é inválida");
 		}
@@ -66,8 +66,8 @@ export class Pedido {
 	get quantidade(): number {
 		return this._quantidade;
 	}
-	set quantidade(valor: number) {
-		const quantidade = Number(valor);
+	set quantidade(value: number) {
+		const quantidade = Number(value);
 		if (!Number.isInteger(quantidade) || quantidade < 1 || quantidade > 50) {
 			throw new ValidationError("A quantidade deve ser um número inteiro entre 1 e 50");
 		}
@@ -77,8 +77,8 @@ export class Pedido {
 	get status(): StatusPedido {
 		return this._status;
 	}
-	set status(valor: string) {
-		const status = String(valor ?? "").trim().toUpperCase();
+	set status(value: string) {
+		const status = String(value ?? "").trim().toUpperCase();
 		if (!STATUS_PEDIDO.includes(status as StatusPedido)) {
 			throw new ValidationError(`Status inválido. Use: ${STATUS_PEDIDO.join(", ")}`);
 		}
@@ -86,8 +86,8 @@ export class Pedido {
 	}
 
 	// O total é sempre calculado pela API, nunca informado pelo cliente
-	calculateTotal(precoMarmita: number, precoBebida: number = 0) {
-		this._valorTotal = Math.round((precoMarmita + precoBebida) * this._quantidade * 100) / 100;
+	calculateTotal(marmitaPrice: number, bebidaPrice: number = 0) {
+		this._valorTotal = Math.round((marmitaPrice + bebidaPrice) * this._quantidade * 100) / 100;
 	}
 
 	toPersistence() {

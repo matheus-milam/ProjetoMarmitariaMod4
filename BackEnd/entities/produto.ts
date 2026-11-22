@@ -15,8 +15,8 @@ export abstract class Produto {
 	get nome(): string {
 		return this._nome;
 	}
-	set nome(valor: string) {
-		const nome = String(valor ?? "").trim();
+	set nome(value: string) {
+		const nome = String(value ?? "").trim();
 		if (nome.length < 3) {
 			throw new ValidationError("O nome deve ter no mínimo 3 caracteres");
 		}
@@ -26,8 +26,8 @@ export abstract class Produto {
 	get preco(): number {
 		return this._preco;
 	}
-	set preco(valor: number) {
-		const preco = Number(valor);
+	set preco(value: number) {
+		const preco = Number(value);
 		if (!Number.isFinite(preco) || preco <= 0) {
 			throw new ValidationError("O preço deve ser um número maior que zero");
 		}
@@ -37,8 +37,8 @@ export abstract class Produto {
 	get categoriaId(): number {
 		return this._categoriaId;
 	}
-	set categoriaId(valor: number) {
-		const categoriaId = Number(valor);
+	set categoriaId(value: number) {
+		const categoriaId = Number(value);
 		if (!Number.isInteger(categoriaId) || categoriaId < 1) {
 			throw new ValidationError("A categoria informada é inválida");
 		}

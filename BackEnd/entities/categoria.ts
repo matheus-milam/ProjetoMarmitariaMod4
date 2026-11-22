@@ -11,8 +11,8 @@ export class Categoria {
 		this.descricao = descricao;
 	}
 
-	static create(dados?: Partial<DadosCategoria>) {
-		const { nome, descricao } = dados ?? {};
+	static create(data?: Partial<DadosCategoria>) {
+		const { nome, descricao } = data ?? {};
 		if (!nome || !descricao) {
 			throw new ValidationError("Nome e descrição são obrigatórios");
 		}
@@ -22,8 +22,8 @@ export class Categoria {
 	get nome(): string {
 		return this._nome;
 	}
-	set nome(valor: string) {
-		const nome = String(valor ?? "").trim();
+	set nome(value: string) {
+		const nome = String(value ?? "").trim();
 		if (nome.length < 3) {
 			throw new ValidationError("O nome deve ter no mínimo 3 caracteres");
 		}
@@ -33,8 +33,8 @@ export class Categoria {
 	get descricao(): string {
 		return this._descricao;
 	}
-	set descricao(valor: string) {
-		const descricao = String(valor ?? "").trim();
+	set descricao(value: string) {
+		const descricao = String(value ?? "").trim();
 		if (descricao.length < 3) {
 			throw new ValidationError("A descrição deve ter no mínimo 3 caracteres");
 		}

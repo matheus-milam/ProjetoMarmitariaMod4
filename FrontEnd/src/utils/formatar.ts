@@ -1,7 +1,7 @@
-export function formatarPreco(valor: number): string {
-    return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
+export function formatPrice(value: number): string {
+    return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
 }
 
-export function somenteNumeros(texto: string): string {
-    return texto.replace(/\D/g, "")
+export function onlyNumbers(text: string): string {
+    return text.replace(/\D/g, "")
 }

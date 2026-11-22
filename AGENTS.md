@@ -34,7 +34,7 @@ Este arquivo é lido pelo agente durante o desenvolvimento. Ele não roda junto 
 
 ## Padrões do código
 
-- Nomes de funções e variáveis em português.
+- Nomes de funções e variáveis em inglês.
 - Status HTTP: 201 criado, 204 sem conteúdo, 400 dados inválidos, 401 sem login, 403 sem permissão, 404 não encontrado, 409 conflito, 500 erro do servidor.
 - Erros sempre no formato `{ "erro": "mensagem" }`, que o front mostra no toast.
 - Listagens paginadas com `?pagina=1&limite=10`, respondendo `{ dados, pagina, limite, total, totalPaginas }`.

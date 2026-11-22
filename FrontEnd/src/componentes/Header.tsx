@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 export function Header() {
     const navigate = useNavigate();
 
-    function sair() {
+    function logout() {
         localStorage.removeItem("token")
         localStorage.removeItem("usuario")
         navigate("/login")
@@ -19,7 +19,7 @@ export function Header() {
                 <Link to="/categorias">Categorias</Link>
                 <Link to="/pedidos">Pedidos</Link>
                 <Link to="/perfil">Meu perfil</Link>
-                <button onClick={sair}>Sair</button>
+                <button onClick={logout}>Sair</button>
             </nav>
         </div>
     )

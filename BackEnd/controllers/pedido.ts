@@ -17,16 +17,16 @@ async function setTotal(pedido: Pedido) {
 		throw new NotFoundError("Marmita não encontrada");
 	}
 
-	let precoBebida = 0;
+	let bebidaPrice = 0;
 	if (pedido.bebidaId !== null) {
 		const bebida = await BebidaModel.findByPk(pedido.bebidaId);
 		if (!bebida) {
 			throw new NotFoundError("Bebida não encontrada");
 		}
-		precoBebida = Number(bebida.preco);
+		bebidaPrice = Number(bebida.preco);
 	}
 
-	pedido.calculateTotal(Number(marmita.preco), precoBebida);
+	pedido.calculateTotal(Number(marmita.preco), bebidaPrice);
 }
 
 export async function listAllPedidos(req: Request, res: Response) {

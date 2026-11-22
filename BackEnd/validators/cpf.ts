@@ -1,29 +1,29 @@
-export function somenteNumeros(texto: string): string {
-	return texto.replace(/\D/g, "");
+export function onlyNumbers(text: string): string {
+	return text.replace(/\D/g, "");
 }
 
-export function cpfValido(cpf: string): boolean {
-	const numeros = somenteNumeros(cpf);
+export function isValidCpf(cpf: string): boolean {
+	const digits = onlyNumbers(cpf);
 
-	if (numeros.length !== 11) return false;
-	if (numeros === numeros[0].repeat(11)) return false;
+	if (digits.length !== 11) return false;
+	if (digits === digits[0].repeat(11)) return false;
 
-	const digitos = numeros.split("").map(Number);
+	const digitList = digits.split("").map(Number);
 
-	let soma = 0;
+	let sum = 0;
 	for (let i = 0; i < 9; i++) {
-		soma += digitos[i] * (10 - i);
+		sum += digitList[i] * (10 - i);
 	}
-	let primeiroDigito = (soma * 10) % 11;
-	if (primeiroDigito === 10) primeiroDigito = 0;
-	if (primeiroDigito !== digitos[9]) return false;
+	let firstDigit = (sum * 10) % 11;
+	if (firstDigit === 10) firstDigit = 0;
+	if (firstDigit !== digitList[9]) return false;
 
-	soma = 0;
+	sum = 0;
 	for (let i = 0; i < 10; i++) {
-		soma += digitos[i] * (11 - i);
+		sum += digitList[i] * (11 - i);
 	}
-	let segundoDigito = (soma * 10) % 11;
-	if (segundoDigito === 10) segundoDigito = 0;
+	let secondDigit = (sum * 10) % 11;
+	if (secondDigit === 10) secondDigit = 0;
 
-	return segundoDigito === digitos[10];
+	return secondDigit === digitList[10];
 }

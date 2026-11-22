@@ -14,8 +14,8 @@ export function getPagination(query: Request["query"]) {
 	return { page, limit, offset: (page - 1) * limit };
 }
 
-export function buildPage<T>(dados: T[], total: number, page: number, limit: number): Page<T> {
-	return { dados, 
+export function buildPage<T>(data: T[], total: number, page: number, limit: number): Page<T> {
+	return { dados: data, 
 		pagina: page, 
 		limite: limit, total, 
 		totalPaginas: Math.ceil(total / limit) };

@@ -3,8 +3,8 @@ import { api } from "../api/axios";
 import { Header } from "../componentes/Header";
 import z from "zod";
 import { useNavigate, useParams } from "react-router-dom";
-import { mostrarSucesso } from "../utils/notificacao";
-import { formatarPreco } from "../utils/formatar";
+import { showSuccess } from "../utils/notificacao";
+import { formatPrice } from "../utils/formatar";
 import type { Pedido } from "../types/pedido";
 import type { Marmita } from "../types/marmita";
 import type { Bebida } from "../types/bebida";
@@ -23,7 +23,7 @@ const schema = z.object({
     marmitaId: z.string().nonempty("Selecione uma marmita"),
     bebidaId: z.string(),
     quantidade: z.string().refine(
-        (valor) => Number.isInteger(Number(valor)) && Number(valor) >= 1 && Number(valor) <= 50,
+        (value) => Number.isInteger(Number(value)) && Number(value) >= 1 && Number(value) <= 50,
         "A quantidade deve ser um número inteiro entre 1 e 50"
     ),
     status: z.string().nonempty("Selecione o status"),
@@ -45,12 +45,12 @@ export function PedidoFormPage() {
     const navigate = useNavigate();
 
     // Só uma prévia: quem calcula o total de verdade é a API
-    function calcularPrevia(): number {
+    function calculatePreview(): number {
         const marmita = marmitas.find((item) => item.id === Number(form.marmitaId))
         const bebida = bebidas.find((item) => item.id === Number(form.bebidaId))
-        const quantidade = Number(form.quantidade) || 0
+        const quantity = Number(form.quantidade) || 0
 
-        return ((marmita?.preco ?? 0) + (bebida?.preco ?? 0)) * quantidade
+        return ((marmita?.preco ?? 0) + (bebida?.preco ?? 0)) * quantity
     }
 
     async function onFormSubmit(event: SubmitEvent) {
@@ -76,10 +76,10 @@ export function PedidoFormPage() {
         try {
             if (id) {
                 await api.put(`/pedidos/${id}`, body)
-                mostrarSucesso("Pedido editado com sucesso")
+                showSuccess("Pedido editado com sucesso")
             } else {
                 await api.post("/pedidos", body)
-                mostrarSucesso("Pedido realizado com sucesso")
+                showSuccess("Pedido realizado com sucesso")
             }
 
             navigate("/pedidos")
@@ -90,7 +90,7 @@ export function PedidoFormPage() {
         }
     }
 
-    async function loadOpcoes() {
+    async function loadOptions() {
         const marmitasResponse = await api.get<Pagina<Marmita>>("/marmitas?limite=100")
         setMarmitas(marmitasResponse.data.dados)
 
@@ -119,7 +119,7 @@ export function PedidoFormPage() {
             return;
         }
 
-        loadOpcoes()
+        loadOptions()
         loadPedido()
     }, [])
 
@@ -138,7 +138,7 @@ export function PedidoFormPage() {
                         {
                             marmitas.map((marmita) => (
                                 <option key={marmita.id} value={marmita.id}>
-                                    {marmita.nome} - {formatarPreco(marmita.preco)}
+                                    {marmita.nome} - {formatPrice(marmita.preco)}
                                 </option>
                             ))
                         }
@@ -156,7 +156,7 @@ export function PedidoFormPage() {
                         {
                             bebidas.map((bebida) => (
                                 <option key={bebida.id} value={bebida.id}>
-                                    {bebida.nome} ({bebida.volumeMl} ml) - {formatarPreco(bebida.preco)}
+                                    {bebida.nome} ({bebida.volumeMl} ml) - {formatPrice(bebida.preco)}
                                 </option>
                             ))
                         }
@@ -191,7 +191,7 @@ export function PedidoFormPage() {
                 </div>
 
                 <p className="card-subtitle">
-                    Total estimado: <strong className="card-preco">{formatarPreco(calcularPrevia())}</strong>
+                    Total estimado: <strong className="card-preco">{formatPrice(calculatePreview())}</strong>
                 </p>
 
                 <div className="form-actions">

@@ -3,7 +3,7 @@ import { api } from "../api/axios";
 import { Header } from "../componentes/Header";
 import z from "zod";
 import { useNavigate, useParams } from "react-router-dom";
-import { mostrarSucesso } from "../utils/notificacao";
+import { showSuccess } from "../utils/notificacao";
 import type { Bebida } from "../types/bebida";
 import type { Categoria } from "../types/categoria";
 import type { Pagina } from "../types/pagina";
@@ -22,9 +22,9 @@ const schema = z.object({
         .nonempty("Campo não pode estar vazio")
         .min(3, "Mínimo de 3 caracteres")
         .max(100, "Máximo de 100 caracteres"),
-    preco: z.string().refine((valor) => Number(valor) > 0, "Informe um preço maior que zero"),
+    preco: z.string().refine((value) => Number(value) > 0, "Informe um preço maior que zero"),
     volumeMl: z.string().refine(
-        (valor) => Number.isInteger(Number(valor)) && Number(valor) > 0,
+        (value) => Number.isInteger(Number(value)) && Number(value) > 0,
         "Informe um volume inteiro em ml maior que zero"
     ),
     categoriaId: z.string().nonempty("Selecione uma categoria"),
@@ -67,10 +67,10 @@ export function BebidaFormPage() {
         try {
             if (id) {
                 await api.put(`/bebidas/${id}`, body)
-                mostrarSucesso("Bebida editada com sucesso")
+                showSuccess("Bebida editada com sucesso")
             } else {
                 await api.post("/bebidas", body)
-                mostrarSucesso("Bebida cadastrada com sucesso")
+                showSuccess("Bebida cadastrada com sucesso")
             }
 
             navigate("/bebidas")

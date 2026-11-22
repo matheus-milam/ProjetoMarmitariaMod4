@@ -3,8 +3,8 @@ import { api } from "../api/axios";
 import { Header } from "../componentes/Header";
 import { Pagination } from "../componentes/Paginacao";
 import { Link, useNavigate } from "react-router-dom";
-import { mostrarSucesso } from "../utils/notificacao";
-import { formatarPreco } from "../utils/formatar";
+import { showSuccess } from "../utils/notificacao";
+import { formatPrice } from "../utils/formatar";
 import type { Marmita } from "../types/marmita";
 import type { Categoria } from "../types/categoria";
 import type { Pagina } from "../types/pagina";
@@ -12,14 +12,14 @@ import type { Pagina } from "../types/pagina";
 export function MarmitaListPage() {
     const [marmitas, setMarmitas] = useState<Marmita[]>([])
     const [categorias, setCategorias] = useState<Categoria[]>([])
-    const [pagina, setPagina] = useState(1)
-    const [totalPaginas, setTotalPaginas] = useState(1)
+    const [page, setPage] = useState(1)
+    const [totalPages, setTotalPages] = useState(1)
     const navigate = useNavigate();
 
-    async function loadMarmitas(paginaAtual: number) {
-        const response = await api.get<Pagina<Marmita>>(`/marmitas?pagina=${paginaAtual}&limite=8`);
+    async function loadMarmitas(currentPage: number) {
+        const response = await api.get<Pagina<Marmita>>(`/marmitas?pagina=${currentPage}&limite=8`);
         setMarmitas(response.data.dados);
-        setTotalPaginas(response.data.totalPaginas);
+        setTotalPages(response.data.totalPaginas);
     }
 
     async function loadCategorias() {
@@ -27,14 +27,14 @@ export function MarmitaListPage() {
         setCategorias(response.data.dados);
     }
 
-    function nomeDaCategoria(categoriaId: number): string {
+    function getCategoriaName(categoriaId: number): string {
         return categorias.find((categoria) => categoria.id === categoriaId)?.nome ?? ""
     }
 
     async function deleteMarmita(id: number) {
-        const resposta = confirm("Deseja realmente deletar esta marmita?")
+        const confirmed = confirm("Deseja realmente deletar esta marmita?")
 
-        if (resposta === true) {
+        if (confirmed === true) {
             try {
                 await api.delete(`/marmitas/${id}`)
             } catch {
@@ -42,9 +42,9 @@ export function MarmitaListPage() {
                 return;
             }
 
-            mostrarSucesso("Marmita removida com sucesso")
+            showSuccess("Marmita removida com sucesso")
 
-            loadMarmitas(pagina);
+            loadMarmitas(page);
         }
     }
 
@@ -61,8 +61,8 @@ export function MarmitaListPage() {
     useEffect(() => {
         if (!localStorage.getItem("token")) return;
 
-        loadMarmitas(pagina);
-    }, [pagina])
+        loadMarmitas(page);
+    }, [page])
 
     return (
         <>
@@ -84,10 +84,10 @@ export function MarmitaListPage() {
                                 <p className="card-subtitle">{marmita.descricao}</p>
 
                                 <div className="tags">
-                                    <span className="tag">{nomeDaCategoria(marmita.categoriaId)}</span>
+                                    <span className="tag">{getCategoriaName(marmita.categoriaId)}</span>
                                 </div>
 
-                                <p className="card-preco">{formatarPreco(marmita.preco)}</p>
+                                <p className="card-preco">{formatPrice(marmita.preco)}</p>
 
                                 <div className="card-actions card-actions-row">
                                     <Link to={`/marmitas/${marmita.id}/editar`} className="btn btn-secondary">
@@ -103,7 +103,7 @@ export function MarmitaListPage() {
                 }
             </div>
 
-            <Pagination pagina={pagina} totalPaginas={totalPaginas} onChangePage={setPagina} />
+            <Pagination page={page} totalPages={totalPages} onChangePage={setPage} />
         </>
     )
 }

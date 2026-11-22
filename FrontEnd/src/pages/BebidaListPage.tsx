@@ -3,8 +3,8 @@ import { api } from "../api/axios";
 import { Header } from "../componentes/Header";
 import { Pagination } from "../componentes/Paginacao";
 import { Link, useNavigate } from "react-router-dom";
-import { mostrarSucesso } from "../utils/notificacao";
-import { formatarPreco } from "../utils/formatar";
+import { showSuccess } from "../utils/notificacao";
+import { formatPrice } from "../utils/formatar";
 import type { Bebida } from "../types/bebida";
 import type { Categoria } from "../types/categoria";
 import type { Pagina } from "../types/pagina";
@@ -12,14 +12,14 @@ import type { Pagina } from "../types/pagina";
 export function BebidaListPage() {
     const [bebidas, setBebidas] = useState<Bebida[]>([])
     const [categorias, setCategorias] = useState<Categoria[]>([])
-    const [pagina, setPagina] = useState(1)
-    const [totalPaginas, setTotalPaginas] = useState(1)
+    const [page, setPage] = useState(1)
+    const [totalPages, setTotalPages] = useState(1)
     const navigate = useNavigate();
 
-    async function loadBebidas(paginaAtual: number) {
-        const response = await api.get<Pagina<Bebida>>(`/bebidas?pagina=${paginaAtual}&limite=8`);
+    async function loadBebidas(currentPage: number) {
+        const response = await api.get<Pagina<Bebida>>(`/bebidas?pagina=${currentPage}&limite=8`);
         setBebidas(response.data.dados);
-        setTotalPaginas(response.data.totalPaginas);
+        setTotalPages(response.data.totalPaginas);
     }
 
     async function loadCategorias() {
@@ -27,14 +27,14 @@ export function BebidaListPage() {
         setCategorias(response.data.dados);
     }
 
-    function nomeDaCategoria(categoriaId: number): string {
+    function getCategoriaName(categoriaId: number): string {
         return categorias.find((categoria) => categoria.id === categoriaId)?.nome ?? ""
     }
 
     async function deleteBebida(id: number) {
-        const resposta = confirm("Deseja realmente deletar esta bebida?")
+        const confirmed = confirm("Deseja realmente deletar esta bebida?")
 
-        if (resposta === true) {
+        if (confirmed === true) {
             try {
                 await api.delete(`/bebidas/${id}`)
             } catch {
@@ -42,9 +42,9 @@ export function BebidaListPage() {
                 return;
             }
 
-            mostrarSucesso("Bebida removida com sucesso")
+            showSuccess("Bebida removida com sucesso")
 
-            loadBebidas(pagina);
+            loadBebidas(page);
         }
     }
 
@@ -61,8 +61,8 @@ export function BebidaListPage() {
     useEffect(() => {
         if (!localStorage.getItem("token")) return;
 
-        loadBebidas(pagina);
-    }, [pagina])
+        loadBebidas(page);
+    }, [page])
 
     return (
         <>
@@ -84,10 +84,10 @@ export function BebidaListPage() {
                                 <p className="card-subtitle">{bebida.volumeMl} ml</p>
 
                                 <div className="tags">
-                                    <span className="tag">{nomeDaCategoria(bebida.categoriaId)}</span>
+                                    <span className="tag">{getCategoriaName(bebida.categoriaId)}</span>
                                 </div>
 
-                                <p className="card-preco">{formatarPreco(bebida.preco)}</p>
+                                <p className="card-preco">{formatPrice(bebida.preco)}</p>
 
                                 <div className="card-actions card-actions-row">
                                     <Link to={`/bebidas/${bebida.id}/editar`} className="btn btn-secondary">
@@ -103,7 +103,7 @@ export function BebidaListPage() {
                 }
             </div>
 
-            <Pagination pagina={pagina} totalPaginas={totalPaginas} onChangePage={setPagina} />
+            <Pagination page={page} totalPages={totalPages} onChangePage={setPage} />
         </>
     )
 }

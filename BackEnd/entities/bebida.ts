@@ -11,8 +11,8 @@ export class Bebida extends Produto {
 		this.volumeMl = volumeMl;
 	}
 
-	static create(dados?: Partial<DadosBebida>) {
-		const { nome, preco, volumeMl, categoriaId } = dados ?? {};
+	static create(data?: Partial<DadosBebida>) {
+		const { nome, preco, volumeMl, categoriaId } = data ?? {};
 		if (!nome || !preco || !volumeMl || !categoriaId) {
 			throw new ValidationError("Nome, preço, volumeMl e categoriaId são obrigatórios");
 		}
@@ -22,8 +22,8 @@ export class Bebida extends Produto {
 	get volumeMl(): number {
 		return this._volumeMl;
 	}
-	set volumeMl(valor: number) {
-		const volumeMl = Number(valor);
+	set volumeMl(value: number) {
+		const volumeMl = Number(value);
 		if (!Number.isInteger(volumeMl) || volumeMl < 1) {
 			throw new ValidationError("O volume deve ser um número inteiro de ml maior que zero");
 		}

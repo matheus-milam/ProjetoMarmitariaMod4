@@ -2,7 +2,7 @@ import { Request, Response } from "express";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { UserModel } from "../entities/usermodel";
-import { emailValido } from "../validators/email";
+import { isValidEmail } from "../validators/email";
 
 // Login do usuário (retorna o token JWT)
 export async function login(req: Request, res: Response) {
@@ -12,15 +12,15 @@ export async function login(req: Request, res: Response) {
 		return res.status(400).json({ erro: "E-mail e senha são obrigatórios" });
 	}
 
-	const emailLimpo = String(email).trim().toLowerCase();
-	if (!emailValido(emailLimpo)) {
+	const cleanEmail = String(email).trim().toLowerCase();
+	if (!isValidEmail(cleanEmail)) {
 		return res.status(400).json({ erro: "E-mail inválido" });
 	}
 
-	const user = await UserModel.findOne({ where: { email: emailLimpo } });
-	const senhaCorreta = user ? await bcrypt.compare(String(senha), user.senha) : false;
+	const user = await UserModel.findOne({ where: { email: cleanEmail } });
+	const correctPassword = user ? await bcrypt.compare(String(senha), user.senha) : false;
 
-	if (!user || !senhaCorreta) {
+	if (!user || !correctPassword) {
 		return res.status(401).json({ erro: "E-mail ou senha incorretos" });
 	}
 
@@ -29,5 +29,5 @@ export async function login(req: Request, res: Response) {
 		expiresIn: "1d",
 	});
 
-	return res.json({ token, usuario: user.converterParaResposta() });
+	return res.json({ token, usuario: user.convertToResponse() });
 }

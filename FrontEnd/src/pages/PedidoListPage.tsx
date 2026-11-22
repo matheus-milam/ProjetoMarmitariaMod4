@@ -3,27 +3,27 @@ import { api } from "../api/axios";
 import { Header } from "../componentes/Header";
 import { Pagination } from "../componentes/Paginacao";
 import { Link, useNavigate } from "react-router-dom";
-import { mostrarSucesso } from "../utils/notificacao";
-import { formatarPreco } from "../utils/formatar";
+import { showSuccess } from "../utils/notificacao";
+import { formatPrice } from "../utils/formatar";
 import type { Pedido } from "../types/pedido";
 import type { Pagina } from "../types/pagina";
 
 export function PedidoListPage() {
     const [pedidos, setPedidos] = useState<Pedido[]>([])
-    const [pagina, setPagina] = useState(1)
-    const [totalPaginas, setTotalPaginas] = useState(1)
+    const [page, setPage] = useState(1)
+    const [totalPages, setTotalPages] = useState(1)
     const navigate = useNavigate();
 
-    async function loadPedidos(paginaAtual: number) {
-        const response = await api.get<Pagina<Pedido>>(`/pedidos?pagina=${paginaAtual}&limite=8`);
+    async function loadPedidos(currentPage: number) {
+        const response = await api.get<Pagina<Pedido>>(`/pedidos?pagina=${currentPage}&limite=8`);
         setPedidos(response.data.dados);
-        setTotalPaginas(response.data.totalPaginas);
+        setTotalPages(response.data.totalPaginas);
     }
 
     async function deletePedido(id: number) {
-        const resposta = confirm("Deseja realmente deletar este pedido?")
+        const confirmed = confirm("Deseja realmente deletar este pedido?")
 
-        if (resposta === true) {
+        if (confirmed === true) {
             try {
                 await api.delete(`/pedidos/${id}`)
             } catch {
@@ -31,9 +31,9 @@ export function PedidoListPage() {
                 return;
             }
 
-            mostrarSucesso("Pedido removido com sucesso")
+            showSuccess("Pedido removido com sucesso")
 
-            loadPedidos(pagina);
+            loadPedidos(page);
         }
     }
 
@@ -44,8 +44,8 @@ export function PedidoListPage() {
             return;
         }
 
-        loadPedidos(pagina);
-    }, [pagina])
+        loadPedidos(page);
+    }, [page])
 
     return (
         <>
@@ -76,7 +76,7 @@ export function PedidoListPage() {
                                     {pedido.bebida ? `Bebida: ${pedido.bebida.nome}` : "Sem bebida"}
                                 </p>
 
-                                <p className="card-preco">{formatarPreco(pedido.valorTotal)}</p>
+                                <p className="card-preco">{formatPrice(pedido.valorTotal)}</p>
 
                                 <div className="card-actions card-actions-row">
                                     <Link to={`/pedidos/${pedido.id}/editar`} className="btn btn-secondary">
@@ -92,7 +92,7 @@ export function PedidoListPage() {
                 }
             </div>
 
-            <Pagination pagina={pagina} totalPaginas={totalPaginas} onChangePage={setPagina} />
+            <Pagination page={page} totalPages={totalPages} onChangePage={setPage} />
         </>
     )
 }

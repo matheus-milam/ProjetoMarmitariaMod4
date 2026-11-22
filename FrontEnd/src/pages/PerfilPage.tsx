@@ -3,9 +3,9 @@ import { api } from "../api/axios";
 import { Header } from "../componentes/Header";
 import { useNavigate } from "react-router-dom";
 import z from "zod";
-import { cpfValido, errosDaSenha } from "../utils/validacoes";
-import { somenteNumeros } from "../utils/formatar";
-import { mostrarSucesso } from "../utils/notificacao";
+import { isValidCpf, getPasswordErrors } from "../utils/validacoes";
+import { onlyNumbers } from "../utils/formatar";
+import { showSuccess } from "../utils/notificacao";
 import type { Usuario } from "../types/usuario";
 
 type Perfil = {
@@ -20,15 +20,15 @@ const schema = z.object({
         .trim()
         .nonempty("Campo não pode estar vazio")
         .min(3, "Mínimo de 3 caracteres"),
-    cpf: z.string().refine(cpfValido, "CPF inválido"),
+    cpf: z.string().refine(isValidCpf, "CPF inválido"),
     senha: z.string().refine(
-        (senha) => errosDaSenha(senha).length === 0,
+        (password) => getPasswordErrors(password).length === 0,
         "A senha precisa ter no mínimo 8 caracteres, letra maiúscula, minúscula, número e caractere especial"
     ),
 });
 
 export function PerfilPage() {
-    const [usuario, setUsuario] = useState<Usuario | null>(null)
+    const [user, setUser] = useState<Usuario | null>(null)
     const [form, setForm] = useState<Perfil>({ nome: "", cpf: "", senha: "" });
     const [errors, setErrors] = useState<Record<string, string[]>>({})
     const [loading, setLoading] = useState(false);
@@ -37,7 +37,7 @@ export function PerfilPage() {
     async function onFormSubmit(event: SubmitEvent) {
         event.preventDefault();
 
-        if (!usuario) return;
+        if (!user) return;
 
         const result = schema.safeParse(form);
 
@@ -51,16 +51,16 @@ export function PerfilPage() {
 
         try {
             // o e-mail não pode ser alterado, mas a API exige o mesmo valor
-            const response = await api.put(`/usuarios/${usuario.id}`, {
+            const response = await api.put(`/usuarios/${user.id}`, {
                 nome: result.data.nome,
-                email: usuario.email,
-                cpf: somenteNumeros(result.data.cpf),
+                email: user.email,
+                cpf: onlyNumbers(result.data.cpf),
                 senha: result.data.senha
             })
 
             localStorage.setItem("usuario", JSON.stringify(response.data))
             setForm({ ...form, senha: "" })
-            mostrarSucesso("Dados atualizados com sucesso")
+            showSuccess("Dados atualizados com sucesso")
         } catch {
             // a mensagem de erro já aparece no toast (api/axios.ts)
         } finally {
@@ -70,15 +70,15 @@ export function PerfilPage() {
 
     useEffect(() => {
         const token = localStorage.getItem("token")
-        const salvo = localStorage.getItem("usuario")
-        if (!token || !salvo) {
+        const storedUser = localStorage.getItem("usuario")
+        if (!token || !storedUser) {
             navigate("/login")
             return;
         }
 
-        const dados: Usuario = JSON.parse(salvo)
-        setUsuario(dados)
-        setForm({ nome: dados.nome, cpf: dados.cpf, senha: "" })
+        const userData: Usuario = JSON.parse(storedUser)
+        setUser(userData)
+        setForm({ nome: userData.nome, cpf: userData.cpf, senha: "" })
     }, [])
 
     return (
@@ -89,7 +89,7 @@ export function PerfilPage() {
             <form onSubmit={onFormSubmit} className="form-box">
                 <div className="field">
                     <label>E-mail (não pode ser alterado)</label>
-                    <input type="text" value={usuario?.email ?? ""} disabled />
+                    <input type="text" value={user?.email ?? ""} disabled />
                 </div>
 
                 <div className="field">

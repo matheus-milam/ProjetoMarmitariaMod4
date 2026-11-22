@@ -1,13 +1,13 @@
 import { Router } from "express";
 import { requireAuth } from "../middlewares/auth";
-import { cadastrarUsuario, listarUsuarios, buscarUsuarioPorId, editarUsuario, alterarSenha } from "../controllers/user";
+import { createUser, listAllUsers, listById, updateUser, updatePassword } from "../controllers/user";
 
-const usuarioRouter = Router();
+const userRouter = Router();
 
-usuarioRouter.post("/usuarios", cadastrarUsuario);
-usuarioRouter.get("/usuarios", requireAuth, listarUsuarios);
-usuarioRouter.get("/usuarios/:id", requireAuth, buscarUsuarioPorId);
-usuarioRouter.put("/usuarios/:id", requireAuth, editarUsuario);
-usuarioRouter.patch("/usuarios/:id/senha", requireAuth, alterarSenha);
+userRouter.post("/usuarios", createUser);
+userRouter.get("/usuarios", requireAuth, listAllUsers);
+userRouter.get("/usuarios/:id", requireAuth, listById);
+userRouter.put("/usuarios/:id", requireAuth, updateUser);
+userRouter.patch("/usuarios/:id/senha", requireAuth, updatePassword);
 
-export default usuarioRouter;
+export default userRouter;

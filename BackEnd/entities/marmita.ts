@@ -11,8 +11,8 @@ export class Marmita extends Produto {
 		this.descricao = descricao;
 	}
 
-	static create(dados?: Partial<DadosMarmita>) {
-		const { nome, descricao, preco, categoriaId } = dados ?? {};
+	static create(data?: Partial<DadosMarmita>) {
+		const { nome, descricao, preco, categoriaId } = data ?? {};
 		if (!nome || !descricao || !preco || !categoriaId) {
 			throw new ValidationError("Nome, descrição, preço e categoriaId são obrigatórios");
 		}
@@ -22,8 +22,8 @@ export class Marmita extends Produto {
 	get descricao(): string {
 		return this._descricao;
 	}
-	set descricao(valor: string) {
-		const descricao = String(valor ?? "").trim();
+	set descricao(value: string) {
+		const descricao = String(value ?? "").trim();
 		if (descricao.length < 3) {
 			throw new ValidationError("A descrição deve ter no mínimo 3 caracteres");
 		}

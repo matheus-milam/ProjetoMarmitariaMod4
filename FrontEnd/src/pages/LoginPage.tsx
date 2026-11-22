@@ -10,7 +10,7 @@ const schema = z.object({
 
 export function LoginPage() {
     const [email, setEmail] = useState("");
-    const [senha, setSenha] = useState("");
+    const [password, setPassword] = useState("");
     const [errors, setErrors] = useState<Record<string, string[]>>({})
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate()
@@ -18,7 +18,7 @@ export function LoginPage() {
     async function onFormSubmit(event: SubmitEvent) {
         event.preventDefault();
 
-        const result = schema.safeParse({ email: email.trim(), senha });
+        const result = schema.safeParse({ email: email.trim(), senha: password });
 
         if (!result.success) {
             setErrors(z.flattenError(result.error).fieldErrors)
@@ -61,8 +61,8 @@ export function LoginPage() {
                 <div className="field">
                     <label>Senha</label>
                     <input
-                        value={senha}
-                        onChange={(ev) => setSenha(ev.target.value)}
+                        value={password}
+                        onChange={(ev) => setPassword(ev.target.value)}
                         type="password"
                     />
                     {errors.senha && <span className="field-error">{errors.senha.join(", ")}</span>}

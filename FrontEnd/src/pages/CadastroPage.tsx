@@ -2,9 +2,9 @@ import { useState, type SubmitEvent } from "react"
 import { api } from "../api/axios";
 import { Link, useNavigate } from "react-router-dom";
 import z from "zod";
-import { cpfValido, errosDaSenha } from "../utils/validacoes";
-import { somenteNumeros } from "../utils/formatar";
-import { mostrarSucesso } from "../utils/notificacao";
+import { isValidCpf, getPasswordErrors } from "../utils/validacoes";
+import { onlyNumbers } from "../utils/formatar";
+import { showSuccess } from "../utils/notificacao";
 
 type Cadastro = {
     nome: string;
@@ -21,13 +21,13 @@ const schema = z.object({
         .nonempty("Campo não pode estar vazio")
         .min(3, "Mínimo de 3 caracteres"),
     email: z.email("E-mail inválido"),
-    cpf: z.string().refine(cpfValido, "CPF inválido"),
+    cpf: z.string().refine(isValidCpf, "CPF inválido"),
     senha: z.string().refine(
-        (senha) => errosDaSenha(senha).length === 0,
+        (password) => getPasswordErrors(password).length === 0,
         "A senha precisa ter no mínimo 8 caracteres, letra maiúscula, minúscula, número e caractere especial"
     ),
     confirmarSenha: z.string(),
-}).refine((dados) => dados.senha === dados.confirmarSenha, {
+}).refine((data) => data.senha === data.confirmarSenha, {
     message: "As senhas não conferem",
     path: ["confirmarSenha"],
 });
@@ -61,11 +61,11 @@ export function CadastroPage() {
             await api.post("/usuarios", {
                 nome: result.data.nome,
                 email: result.data.email,
-                cpf: somenteNumeros(result.data.cpf),
+                cpf: onlyNumbers(result.data.cpf),
                 senha: result.data.senha
             })
 
-            mostrarSucesso("Cadastro realizado com sucesso")
+            showSuccess("Cadastro realizado com sucesso")
             navigate("/login")
         } catch {
             // a mensagem de erro já aparece no toast (api/axios.ts)

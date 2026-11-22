@@ -3,7 +3,7 @@ import { api } from "../api/axios";
 import { Header } from "../componentes/Header";
 import z from "zod";
 import { useNavigate, useParams } from "react-router-dom";
-import { mostrarSucesso } from "../utils/notificacao";
+import { showSuccess } from "../utils/notificacao";
 import type { Marmita } from "../types/marmita";
 import type { Categoria } from "../types/categoria";
 import type { Pagina } from "../types/pagina";
@@ -28,7 +28,7 @@ const schema = z.object({
         .nonempty("Campo não pode estar vazio")
         .min(3, "Mínimo de 3 caracteres")
         .max(255, "Máximo de 255 caracteres"),
-    preco: z.string().refine((valor) => Number(valor) > 0, "Informe um preço maior que zero"),
+    preco: z.string().refine((value) => Number(value) > 0, "Informe um preço maior que zero"),
     categoriaId: z.string().nonempty("Selecione uma categoria"),
 });
 
@@ -69,10 +69,10 @@ export function MarmitaFormPage() {
         try {
             if (id) {
                 await api.put(`/marmitas/${id}`, body)
-                mostrarSucesso("Marmita editada com sucesso")
+                showSuccess("Marmita editada com sucesso")
             } else {
                 await api.post("/marmitas", body)
-                mostrarSucesso("Marmita cadastrada com sucesso")
+                showSuccess("Marmita cadastrada com sucesso")
             }
 
             navigate("/")

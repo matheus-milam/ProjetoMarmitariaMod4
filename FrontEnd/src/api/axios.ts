@@ -27,8 +27,8 @@ api.interceptors.response.use(
         return response;
     },
     function (error) {
-        const mensagem = error.response?.data?.erro ?? "Não foi possível falar com o servidor"
-        toast.error(mensagem, { theme: "dark" })
+        const message = error.response?.data?.erro ?? "Não foi possível falar com o servidor"
+        toast.error(message, { theme: "dark" })
 
         // Token vencido ou inválido: volta para o login (o próprio login não conta)
         if (error.response?.status === 401 && error.config?.url !== "/login") {

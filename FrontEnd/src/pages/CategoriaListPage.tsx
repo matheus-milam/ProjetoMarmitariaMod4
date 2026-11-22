@@ -3,26 +3,26 @@ import { api } from "../api/axios";
 import { Header } from "../componentes/Header";
 import { Pagination } from "../componentes/Paginacao";
 import { Link, useNavigate } from "react-router-dom";
-import { mostrarSucesso } from "../utils/notificacao";
+import { showSuccess } from "../utils/notificacao";
 import type { Categoria } from "../types/categoria";
 import type { Pagina } from "../types/pagina";
 
 export function CategoriaListPage() {
     const [categorias, setCategorias] = useState<Categoria[]>([])
-    const [pagina, setPagina] = useState(1)
-    const [totalPaginas, setTotalPaginas] = useState(1)
+    const [page, setPage] = useState(1)
+    const [totalPages, setTotalPages] = useState(1)
     const navigate = useNavigate();
 
-    async function loadCategorias(paginaAtual: number) {
-        const response = await api.get<Pagina<Categoria>>(`/categorias?pagina=${paginaAtual}&limite=8`);
+    async function loadCategorias(currentPage: number) {
+        const response = await api.get<Pagina<Categoria>>(`/categorias?pagina=${currentPage}&limite=8`);
         setCategorias(response.data.dados);
-        setTotalPaginas(response.data.totalPaginas);
+        setTotalPages(response.data.totalPaginas);
     }
 
     async function deleteCategoria(id: number) {
-        const resposta = confirm("Deseja realmente deletar esta categoria?")
+        const confirmed = confirm("Deseja realmente deletar esta categoria?")
 
-        if (resposta === true) {
+        if (confirmed === true) {
             try {
                 await api.delete(`/categorias/${id}`)
             } catch {
@@ -30,9 +30,9 @@ export function CategoriaListPage() {
                 return;
             }
 
-            mostrarSucesso("Categoria removida com sucesso")
+            showSuccess("Categoria removida com sucesso")
 
-            loadCategorias(pagina);
+            loadCategorias(page);
         }
     }
 
@@ -43,8 +43,8 @@ export function CategoriaListPage() {
             return;
         }
 
-        loadCategorias(pagina);
-    }, [pagina])
+        loadCategorias(page);
+    }, [page])
 
     return (
         <>
@@ -79,7 +79,7 @@ export function CategoriaListPage() {
                 }
             </div>
 
-            <Pagination pagina={pagina} totalPaginas={totalPaginas} onChangePage={setPagina} />
+            <Pagination page={page} totalPages={totalPages} onChangePage={setPage} />
         </>
     )
 }

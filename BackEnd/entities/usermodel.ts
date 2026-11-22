@@ -8,7 +8,7 @@ export class UserModel extends Model {
 	declare cpf: string;
 	declare senha: string;
 
-	public converterParaResposta(): { id: number; nome: string; email: string; cpf: string } {
+	public convertToResponse(): { id: number; nome: string; email: string; cpf: string } {
 		return {
 			id: this.id,
 			nome: this.nome,
