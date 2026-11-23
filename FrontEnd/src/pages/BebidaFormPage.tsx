@@ -75,7 +75,7 @@ export function BebidaFormPage() {
 
             navigate("/bebidas")
         } catch {
-            // a mensagem de erro já aparece no toast (api/axios.ts)
+            
         } finally {
             setLoading(false);
         }

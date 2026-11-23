@@ -1,6 +1,6 @@
 import { onlyNumbers } from "./formatar";
 
-// Mesmas regras do backend (validators/cpf.ts e validators/senha.ts)
+
 export function isValidCpf(cpf: string): boolean {
     const digits = onlyNumbers(cpf)
 

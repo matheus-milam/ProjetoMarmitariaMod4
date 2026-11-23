@@ -50,7 +50,7 @@ export function PerfilPage() {
         setLoading(true)
 
         try {
-            // o e-mail não pode ser alterado, mas a API exige o mesmo valor
+            
             const response = await api.put(`/usuarios/${user.id}`, {
                 nome: result.data.nome,
                 email: user.email,
@@ -62,7 +62,7 @@ export function PerfilPage() {
             setForm({ ...form, senha: "" })
             showSuccess("Dados atualizados com sucesso")
         } catch {
-            // a mensagem de erro já aparece no toast (api/axios.ts)
+            
         } finally {
             setLoading(false)
         }

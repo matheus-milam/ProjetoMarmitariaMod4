@@ -44,7 +44,7 @@ export function PedidoFormPage() {
 
     const navigate = useNavigate();
 
-    // Só uma prévia: quem calcula o total de verdade é a API
+    
     function calculatePreview(): number {
         const marmita = marmitas.find((item) => item.id === Number(form.marmitaId))
         const bebida = bebidas.find((item) => item.id === Number(form.bebidaId))
@@ -84,7 +84,7 @@ export function PedidoFormPage() {
 
             navigate("/pedidos")
         } catch {
-            // a mensagem de erro já aparece no toast (api/axios.ts)
+            
         } finally {
             setLoading(false);
         }

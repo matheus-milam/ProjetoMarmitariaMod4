@@ -35,7 +35,7 @@ export function LoginPage() {
             localStorage.setItem("usuario", JSON.stringify(response.data.usuario))
             navigate("/")
         } catch {
-            // a mensagem de erro já aparece no toast (api/axios.ts)
+            
         } finally {
             setLoading(false)
         }

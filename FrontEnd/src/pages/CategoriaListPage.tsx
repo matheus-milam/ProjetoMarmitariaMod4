@@ -26,7 +26,7 @@ export function CategoriaListPage() {
             try {
                 await api.delete(`/categorias/${id}`)
             } catch {
-                // a mensagem de erro já aparece no toast (api/axios.ts)
+                
                 return;
             }
 

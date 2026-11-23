@@ -38,7 +38,7 @@ export function BebidaListPage() {
             try {
                 await api.delete(`/bebidas/${id}`)
             } catch {
-                // a mensagem de erro já aparece no toast (api/axios.ts)
+                
                 return;
             }
 

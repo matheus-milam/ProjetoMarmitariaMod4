@@ -68,7 +68,7 @@ export function CadastroPage() {
             showSuccess("Cadastro realizado com sucesso")
             navigate("/login")
         } catch {
-            // a mensagem de erro já aparece no toast (api/axios.ts)
+            
         } finally {
             setLoading(false)
         }

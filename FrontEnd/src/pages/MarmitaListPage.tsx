@@ -38,7 +38,7 @@ export function MarmitaListPage() {
             try {
                 await api.delete(`/marmitas/${id}`)
             } catch {
-                // a mensagem de erro já aparece no toast (api/axios.ts)
+                
                 return;
             }
 

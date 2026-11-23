@@ -27,7 +27,7 @@ export function PedidoListPage() {
             try {
                 await api.delete(`/pedidos/${id}`)
             } catch {
-                // a mensagem de erro já aparece no toast (api/axios.ts)
+                
                 return;
             }
 
